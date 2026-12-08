@@ -89,6 +89,7 @@ export default function PdfViewer({ title, filePath, downloadName }: PdfViewerPr
                     key={`${downloadName}-page-${index + 1}`}
                     pageNumber={index + 1}
                     width={containerWidth ? Math.round(Math.min(containerWidth, 850) * zoom) : undefined}
+                    devicePixelRatio={Math.min(Math.max(window.devicePixelRatio || 1, 2), 3)}
                     renderTextLayer
                     renderAnnotationLayer
                     className="rounded-sm bg-white shadow-md"
