@@ -34,6 +34,14 @@ input:focus,textarea:focus { border-color:#6b9ff0; box-shadow:0 0 0 3px rgba(59,
 .hero-transition > span:last-child { background:linear-gradient(90deg,rgba(100,116,139,.24),transparent); }
 .hero-transition a { display:inline-flex; align-items:center; gap:9px; padding:9px 13px; border:1px solid rgba(148,163,184,.28); border-radius:999px; background:rgba(255,255,255,.7); color:#52627b; font-size:9px; font-weight:700; letter-spacing:.15em; transition:color .2s,border-color .2s,background-color .2s,transform .2s; }
 .hero-transition a:hover { transform:translateY(1px); border-color:rgba(37,99,235,.3); background:#fff; color:#1d4ed8; }
+.resume-section { padding:1.25rem 0; border-bottom:1px solid #e2e8f0; }
+.resume-section > h2 { margin-bottom:.85rem; color:#1d4ed8; font-size:.75rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.resume-section h3 { font-size:.82rem; font-weight:650; line-height:1.45; color:#0f172a; }
+@media print {
+ @page { margin:14mm; }
+ body { background:#fff!important; }
+ .resume-document { border:0!important; border-radius:0!important; box-shadow:none!important; padding:0!important; }
+}
  :focus-visible { outline:3px solid rgba(37,99,235,.55); outline-offset:3px; }
 @keyframes float { 0%,100%{transform:translate3d(0,0,0) rotate(-5deg)} 50%{transform:translate3d(0,-14px,0) rotate(4deg)} }
 @media(max-width:768px){.section{padding-block:76px}.hero-orb{width:min(360px,76vw);opacity:.78}.container{width:min(100% - 32px,1160px)}.nav-link{min-height:42px;padding:0 10px}.nav-link[aria-current="location"]{background:#eff6ff}}
