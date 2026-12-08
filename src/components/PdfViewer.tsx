@@ -82,7 +82,7 @@ export default function PdfViewer({ title, filePath, downloadName }: PdfViewerPr
                 onLoadError={() => setLoadError(true)}
                 loading={<p className="m-auto p-10 text-sm text-slate-600">Loading PDF preview…</p>}
                 error={<p className="m-auto p-10 text-sm text-slate-600">Unable to display the PDF preview.</p>}
-                className="flex w-full min-w-0 flex-col items-center gap-4"
+                className={`flex w-full min-w-0 flex-col gap-4 ${zoom === 1 ? "items-center" : "items-start"}`}
               >
                 {Array.from({ length: pageCount }, (_, index) => (
                   <Page
