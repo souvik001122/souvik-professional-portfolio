@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Document, Page, pdfjs } from "react-pdf";
-import { ArrowLeft, Download, ExternalLink } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, ZoomIn, ZoomOut } from "lucide-react";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
@@ -23,6 +23,7 @@ export default function PdfViewer({ title, filePath, downloadName }: PdfViewerPr
   const [containerWidth, setContainerWidth] = useState(0);
   const [pageCount, setPageCount] = useState(0);
   const [loadError, setLoadError] = useState(false);
+  const [zoom, setZoom] = useState(1);
 
   const updateWidth = useCallback(() => {
     if (containerRef.current) {
@@ -54,8 +55,21 @@ export default function PdfViewer({ title, filePath, downloadName }: PdfViewerPr
           </div>
         </header>
 
-        <section aria-label={`${title} PDF viewer`} className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-sm sm:p-5">
-          <div ref={containerRef} className="mx-auto flex min-h-80 max-w-[850px] flex-col items-center gap-4">
+        <div className="mb-3 flex items-center justify-end gap-2" aria-label="PDF zoom controls">
+          <button type="button" onClick={() => setZoom((value) => Math.max(1, Math.round((value - 0.25) * 100) / 100))} disabled={zoom <= 1} className="btn-secondary !px-3 !py-2 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Zoom out">
+            <ZoomOut size={16} />
+          </button>
+          <span className="min-w-12 text-center text-xs font-medium tabular-nums text-slate-600" aria-live="polite">{Math.round(zoom * 100)}%</span>
+          <button type="button" onClick={() => setZoom((value) => Math.min(2.5, Math.round((value + 0.25) * 100) / 100))} disabled={zoom >= 2.5} className="btn-secondary !px-3 !py-2 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Zoom in">
+            <ZoomIn size={16} />
+          </button>
+          <button type="button" onClick={() => setZoom(1)} disabled={zoom === 1} className="btn-secondary !px-3 !py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40" aria-label="Fit page to width">
+            Fit
+          </button>
+        </div>
+
+        <section aria-label={`${title} PDF viewer`} className="overflow-auto rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-sm sm:p-5">
+          <div ref={containerRef} className="mx-auto flex min-h-80 w-full min-w-0 max-w-[850px] flex-col items-center gap-4">
             {loadError ? (
               <div role="alert" className="m-auto max-w-md p-8 text-center">
                 <p className="font-semibold text-slate-900">The PDF preview could not load in this browser.</p>
@@ -68,16 +82,16 @@ export default function PdfViewer({ title, filePath, downloadName }: PdfViewerPr
                 onLoadError={() => setLoadError(true)}
                 loading={<p className="m-auto p-10 text-sm text-slate-600">Loading PDF preview…</p>}
                 error={<p className="m-auto p-10 text-sm text-slate-600">Unable to display the PDF preview.</p>}
-                className="flex w-full flex-col items-center gap-4"
+                className="flex w-full min-w-0 flex-col items-center gap-4"
               >
                 {Array.from({ length: pageCount }, (_, index) => (
                   <Page
                     key={`${downloadName}-page-${index + 1}`}
                     pageNumber={index + 1}
-                    width={containerWidth ? Math.min(containerWidth, 850) : undefined}
+                    width={containerWidth ? Math.round(Math.min(containerWidth, 850) * zoom) : undefined}
                     renderTextLayer
                     renderAnnotationLayer
-                    className="max-w-full overflow-hidden rounded-sm bg-white shadow-md"
+                    className="rounded-sm bg-white shadow-md"
                   />
                 ))}
               </Document>
