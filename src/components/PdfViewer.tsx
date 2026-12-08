@@ -12,9 +12,13 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString();
 
-const resumePath = "/resume/souvik-das-resume.pdf";
+type PdfViewerProps = {
+  title: string;
+  filePath: string;
+  downloadName: string;
+};
 
-export default function ResumePdfViewer() {
+export default function PdfViewer({ title, filePath, downloadName }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [pageCount, setPageCount] = useState(0);
@@ -41,16 +45,16 @@ export default function ResumePdfViewer() {
             <ArrowLeft size={16} /> Back to portfolio
           </Link>
           <div className="flex flex-wrap gap-2">
-            <a href={resumePath} target="_blank" rel="noreferrer" className="btn-secondary" aria-label="Open the original resume PDF in a new tab">
+            <a href={filePath} target="_blank" rel="noreferrer" className="btn-secondary" aria-label={`Open ${title} PDF in a new tab`}>
               <ExternalLink size={15} /> Open PDF
             </a>
-            <a href={resumePath} download="Souvik-Das-Resume.pdf" className="btn-primary">
+            <a href={filePath} download={downloadName} className="btn-primary">
               <Download size={15} /> Download PDF
             </a>
           </div>
         </header>
 
-        <section aria-label="Resume PDF viewer" className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-sm sm:p-5">
+        <section aria-label={`${title} PDF viewer`} className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-sm sm:p-5">
           <div ref={containerRef} className="mx-auto flex min-h-80 max-w-[850px] flex-col items-center gap-4">
             {loadError ? (
               <div role="alert" className="m-auto max-w-md p-8 text-center">
@@ -59,16 +63,16 @@ export default function ResumePdfViewer() {
               </div>
             ) : (
               <Document
-                file={resumePath}
+                file={filePath}
                 onLoadSuccess={({ numPages }) => setPageCount(numPages)}
                 onLoadError={() => setLoadError(true)}
-                loading={<p className="m-auto p-10 text-sm text-slate-600">Loading resume preview…</p>}
+                loading={<p className="m-auto p-10 text-sm text-slate-600">Loading PDF preview…</p>}
                 error={<p className="m-auto p-10 text-sm text-slate-600">Unable to display the PDF preview.</p>}
                 className="flex w-full flex-col items-center gap-4"
               >
                 {Array.from({ length: pageCount }, (_, index) => (
                   <Page
-                    key={`resume-page-${index + 1}`}
+                    key={`${downloadName}-page-${index + 1}`}
                     pageNumber={index + 1}
                     width={containerWidth ? Math.min(containerWidth, 850) : undefined}
                     renderTextLayer
@@ -81,7 +85,7 @@ export default function ResumePdfViewer() {
           </div>
         </section>
         <p className="mt-3 text-center text-xs text-slate-500">
-          Original PDF preview · {pageCount > 0 ? `${pageCount} ${pageCount === 1 ? "page" : "pages"}` : ""}
+          {title} · Original PDF preview{pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? "page" : "pages"}` : ""}
         </p>
       </div>
     </main>
